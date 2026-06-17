@@ -1,0 +1,391 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+=============================================================================
+  IEC 61970 CGMES v2.4.15 — CIM/XML Network Model
+  Project  : Rajasthan Solar PV Park — Grid Feeder Unit GF-5A
+  Capacity : 5.0 MW DC / 5.556 MVA  |  POI: 33 kV  |  SCR = 5.0
+  Author   : CEA-TSCG Compliance Engine v2.0
+  Standard : IEC 61970-452 (CGMES v2.4.15)
+  Date     : 2024
+=============================================================================
+  Unit conventions (IEC 61970 §112):
+    ratedS   → MVA       ratedU   → kV
+    maxQ     → MVAr      minQ     → MVAr   (negative = lagging absorption)
+    p        → MW        q        → MVAr
+    maxIFault → pu       (dimensionless — per IEC 61970 §112.4)
+    r, x     → pu on ratedS / ratedU base
+    b        → pu
+=============================================================================
+-->
+<rdf:RDF
+  xmlns:rdf  ="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+  xmlns:cim  ="http://iec.ch/TC57/2013/CIM-schema-cim16#"
+  xmlns:entsoe="http://entsoe.eu/CIM/SchemaExtension/3/1#"
+  xmlns:md   ="http://iec.ch/TC57/61970-552/ModelDescription/1#">
+ 
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       MODEL DESCRIPTION HEADER
+  ═══════════════════════════════════════════════════════════════════════ -->
+  <md:FullModel rdf:about="urn:uuid:GF5A-CGMES-001">
+    <md:Model.scenarioTime>2024-01-01T00:00:00Z</md:Model.scenarioTime>
+    <md:Model.created>2024-01-01T00:00:00Z</md:Model.created>
+    <md:Model.description>Rajasthan Solar PV Park GF-5A — 5.0 MW IBR Single Unit CEA TSCG Compliance Model</md:Model.description>
+    <md:Model.modelingAuthoritySet>CEA-TSCG-Engine-v2.0</md:Model.modelingAuthoritySet>
+    <md:Model.profile>http://entsoe.eu/CIM/EquipmentCore/3/1</md:Model.profile>
+    <md:Model.version>1</md:Model.version>
+  </md:FullModel>
+ 
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       GEOGRAPHICAL REGION
+  ═══════════════════════════════════════════════════════════════════════ -->
+  <cim:GeographicalRegion rdf:ID="GeoRegion_Rajasthan">
+    <cim:IdentifiedObject.name>Rajasthan</cim:IdentifiedObject.name>
+    <cim:IdentifiedObject.description>RVPN Control Area — Western Region</cim:IdentifiedObject.description>
+  </cim:GeographicalRegion>
+ 
+  <cim:SubGeographicalRegion rdf:ID="SubRegion_Jodhpur">
+    <cim:IdentifiedObject.name>Jodhpur Zone</cim:IdentifiedObject.name>
+    <cim:SubGeographicalRegion.Region rdf:resource="#GeoRegion_Rajasthan"/>
+  </cim:SubGeographicalRegion>
+ 
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       SUBSTATION AND VOLTAGE LEVELS
+  ═══════════════════════════════════════════════════════════════════════ -->
+  <cim:Substation rdf:ID="SS_GF5A_33kV">
+    <cim:IdentifiedObject.name>GF-5A Solar PV Substation</cim:IdentifiedObject.name>
+    <cim:IdentifiedObject.description>5 MW Solar PV Park — Point of Interconnection 33 kV</cim:IdentifiedObject.description>
+    <cim:Substation.Region rdf:resource="#SubRegion_Jodhpur"/>
+  </cim:Substation>
+ 
+  <!-- HV side: 33 kV (POI / grid side) -->
+  <cim:VoltageLevel rdf:ID="VL_33kV">
+    <cim:IdentifiedObject.name>33kV Bus — POI</cim:IdentifiedObject.name>
+    <cim:VoltageLevel.Substation      rdf:resource="#SS_GF5A_33kV"/>
+    <cim:VoltageLevel.BaseVoltage     rdf:resource="#BV_33kV"/>
+    <cim:VoltageLevel.highVoltageLimit>36.3</cim:VoltageLevel.highVoltageLimit>
+    <cim:VoltageLevel.lowVoltageLimit>29.7</cim:VoltageLevel.lowVoltageLimit>
+  </cim:VoltageLevel>
+ 
+  <!-- LV side: 0.69 kV (inverter terminals) -->
+  <cim:VoltageLevel rdf:ID="VL_690V">
+    <cim:IdentifiedObject.name>690V Bus — Inverter LV</cim:IdentifiedObject.name>
+    <cim:VoltageLevel.Substation      rdf:resource="#SS_GF5A_33kV"/>
+    <cim:VoltageLevel.BaseVoltage     rdf:resource="#BV_690V"/>
+    <cim:VoltageLevel.highVoltageLimit>0.724</cim:VoltageLevel.highVoltageLimit>
+    <cim:VoltageLevel.lowVoltageLimit>0.656</cim:VoltageLevel.lowVoltageLimit>
+  </cim:VoltageLevel>
+ 
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       BASE VOLTAGES
+  ═══════════════════════════════════════════════════════════════════════ -->
+  <cim:BaseVoltage rdf:ID="BV_33kV">
+    <cim:IdentifiedObject.name>33kV</cim:IdentifiedObject.name>
+    <cim:BaseVoltage.nominalVoltage>33.0</cim:BaseVoltage.nominalVoltage>
+  </cim:BaseVoltage>
+ 
+  <cim:BaseVoltage rdf:ID="BV_690V">
+    <cim:IdentifiedObject.name>690V</cim:IdentifiedObject.name>
+    <cim:BaseVoltage.nominalVoltage>0.690</cim:BaseVoltage.nominalVoltage>
+  </cim:BaseVoltage>
+ 
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       BUSBARS
+  ═══════════════════════════════════════════════════════════════════════ -->
+  <cim:BusbarSection rdf:ID="Bus_POI_33kV">
+    <cim:IdentifiedObject.name>POI-33kV-Bus1</cim:IdentifiedObject.name>
+    <cim:IdentifiedObject.description>Point of Interconnection busbar 33 kV</cim:IdentifiedObject.description>
+    <cim:Equipment.EquipmentContainer rdf:resource="#VL_33kV"/>
+  </cim:BusbarSection>
+ 
+  <cim:BusbarSection rdf:ID="Bus_INV_690V">
+    <cim:IdentifiedObject.name>INV-690V-Bus1</cim:IdentifiedObject.name>
+    <cim:IdentifiedObject.description>Inverter output busbar 690 V</cim:IdentifiedObject.description>
+    <cim:Equipment.EquipmentContainer rdf:resource="#VL_690V"/>
+  </cim:BusbarSection>
+ 
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       STEP-UP TRANSFORMER  690 V / 33 kV  |  5.556 MVA  |  Dyn11  |  Zt=6%
+  ═══════════════════════════════════════════════════════════════════════ -->
+  <cim:PowerTransformer rdf:ID="TX_StepUp_GF5A">
+    <cim:IdentifiedObject.name>TX-GF5A-StepUp</cim:IdentifiedObject.name>
+    <cim:IdentifiedObject.description>Step-up transformer 690V/33kV, 5.556 MVA, Dyn11, Zt=6%</cim:IdentifiedObject.description>
+    <cim:Equipment.EquipmentContainer rdf:resource="#SS_GF5A_33kV"/>
+  </cim:PowerTransformer>
+ 
+  <!-- HV Winding (33 kV) -->
+  <cim:PowerTransformerEnd rdf:ID="TX_HV_End">
+    <cim:IdentifiedObject.name>TX-HV-33kV</cim:IdentifiedObject.name>
+    <cim:PowerTransformerEnd.PowerTransformer rdf:resource="#TX_StepUp_GF5A"/>
+    <cim:PowerTransformerEnd.Terminal        rdf:resource="#Term_TX_HV"/>
+    <cim:PowerTransformerEnd.ratedS>5.556</cim:PowerTransformerEnd.ratedS>
+    <cim:PowerTransformerEnd.ratedU>33.0</cim:PowerTransformerEnd.ratedU>
+    <!-- Zt = 6%: r = 0.006/sqrt(1+XR^2) at XR=10 → r≈0.0006, x≈0.006 pu -->
+    <cim:PowerTransformerEnd.r>0.000597</cim:PowerTransformerEnd.r>
+    <cim:PowerTransformerEnd.x>0.005970</cim:PowerTransformerEnd.x>
+    <cim:PowerTransformerEnd.b>0.0</cim:PowerTransformerEnd.b>
+    <cim:PowerTransformerEnd.g>0.0</cim:PowerTransformerEnd.g>
+    <cim:PowerTransformerEnd.connectionKind>D</cim:PowerTransformerEnd.connectionKind>
+    <cim:PowerTransformerEnd.endNumber>1</cim:PowerTransformerEnd.endNumber>
+  </cim:PowerTransformerEnd>
+ 
+  <!-- LV Winding (690 V) -->
+  <cim:PowerTransformerEnd rdf:ID="TX_LV_End">
+    <cim:IdentifiedObject.name>TX-LV-690V</cim:IdentifiedObject.name>
+    <cim:PowerTransformerEnd.PowerTransformer rdf:resource="#TX_StepUp_GF5A"/>
+    <cim:PowerTransformerEnd.Terminal        rdf:resource="#Term_TX_LV"/>
+    <cim:PowerTransformerEnd.ratedS>5.556</cim:PowerTransformerEnd.ratedS>
+    <cim:PowerTransformerEnd.ratedU>0.690</cim:PowerTransformerEnd.ratedU>
+    <cim:PowerTransformerEnd.r>0.0</cim:PowerTransformerEnd.r>
+    <cim:PowerTransformerEnd.x>0.0</cim:PowerTransformerEnd.x>
+    <cim:PowerTransformerEnd.b>0.0</cim:PowerTransformerEnd.b>
+    <cim:PowerTransformerEnd.g>0.0</cim:PowerTransformerEnd.g>
+    <cim:PowerTransformerEnd.connectionKind>yn</cim:PowerTransformerEnd.connectionKind>
+    <cim:PowerTransformerEnd.endNumber>2</cim:PowerTransformerEnd.endNumber>
+    <cim:PowerTransformerEnd.phaseAngleClock>11</cim:PowerTransformerEnd.phaseAngleClock>
+  </cim:PowerTransformerEnd>
+ 
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       GRID EQUIVALENT IMPEDANCE AT POI  (Thevenin, SCR=5.0, X/R=10)
+       Z_grid = 1/SCR = 0.20 pu on 5.556 MVA base
+       r = Z/sqrt(1+XR^2) = 0.20/sqrt(101) = 0.01990 pu
+       x = r * XR         = 0.19900 pu
+  ═══════════════════════════════════════════════════════════════════════ -->
+  <cim:ACLineSegment rdf:ID="Z_Grid_Equiv">
+    <cim:IdentifiedObject.name>Grid-Thevenin-Equivalent-SCR5</cim:IdentifiedObject.name>
+    <cim:IdentifiedObject.description>Thevenin equivalent network at POI. SCR=5.0, X/R=10, Z=0.20 pu on 5.556 MVA/33 kV base</cim:IdentifiedObject.description>
+    <cim:Equipment.EquipmentContainer rdf:resource="#VL_33kV"/>
+    <cim:ConductingEquipment.BaseVoltage rdf:resource="#BV_33kV"/>
+    <!-- Engineering units: r in Ω, x in Ω (= pu * Z_base_HV = pu * 196.2 Ω) -->
+    <cim:ACLineSegment.r>3.907</cim:ACLineSegment.r>
+    <cim:ACLineSegment.x>39.070</cim:ACLineSegment.x>
+    <cim:ACLineSegment.bch>0.0</cim:ACLineSegment.bch>
+    <cim:ACLineSegment.gch>0.0</cim:ACLineSegment.gch>
+    <cim:Conductor.length>1.0</cim:Conductor.length>
+  </cim:ACLineSegment>
+ 
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       POWER ELECTRONICS CONNECTION  (IBR — Type-4 Solar PV VSC)
+       This is the primary object read by IBRModel._extract_cim()
+  ═══════════════════════════════════════════════════════════════════════ -->
+  <cim:PowerElectronicsConnection rdf:ID="PEC_GF5A_Inverter">
+    <cim:IdentifiedObject.name>GF5A-5MW-VSC-Inverter</cim:IdentifiedObject.name>
+    <cim:IdentifiedObject.description>
+      5.0 MW / 5.556 MVA Grid-Following Type-4 VSC — Solar PV
+      Control: d-q frame, Iq-priority LVRT, Q-absorb HVRT
+      Standard: CEA TSCG 2023 / IEC 61727 / IEEE 1547-2018
+    </cim:IdentifiedObject.description>
+    <cim:Equipment.EquipmentContainer rdf:resource="#VL_690V"/>
+ 
+    <!-- ── Ratings ── -->
+    <!-- ratedS in MVA — base for per-unit conversion -->
+    <cim:PowerElectronicsConnection.ratedS>5.556</cim:PowerElectronicsConnection.ratedS>
+    <!-- ratedU in kV — inverter LV terminal -->
+    <cim:PowerElectronicsConnection.ratedU>0.690</cim:PowerElectronicsConnection.ratedU>
+    <!-- maxP / minP in MW -->
+    <cim:PowerElectronicsConnection.maxP>5.000</cim:PowerElectronicsConnection.maxP>
+    <cim:PowerElectronicsConnection.minP>0.000</cim:PowerElectronicsConnection.minP>
+ 
+    <!-- ── Reactive capability: MVAr (converted to pu in _extract_cim by /ratedS) -->
+    <!-- maxQ = +0.3287 pu * 5.556 = +1.8271 MVAr  (leading — injecting) -->
+    <!-- minQ = -0.3287 pu * 5.556 = -1.8271 MVAr  (lagging — absorbing) -->
+    <cim:PowerElectronicsConnection.maxQ>1.8271</cim:PowerElectronicsConnection.maxQ>
+    <cim:PowerElectronicsConnection.minQ>-1.8271</cim:PowerElectronicsConnection.minQ>
+ 
+    <!-- ── Initial operating point (rated load dispatch) -->
+    <!-- p in MW — normalised by maxP = 5.0 in _extract_cim → p_init = 1.0 pu -->
+    <cim:PowerElectronicsConnection.p>5.000</cim:PowerElectronicsConnection.p>
+    <!-- q in MVAr — zero at unity power factor dispatch -->
+    <cim:PowerElectronicsConnection.q>0.000</cim:PowerElectronicsConnection.q>
+ 
+    <!-- ── Current limits ── -->
+    <!-- maxIFault already in pu per IEC 61970 §112.4 -->
+    <cim:PowerElectronicsConnection.maxIFault>1.10</cim:PowerElectronicsConnection.maxIFault>
+ 
+    <!-- ── Terminal reference ── -->
+    <cim:PowerElectronicsConnection.Terminal rdf:resource="#Term_PEC_LV"/>
+  </cim:PowerElectronicsConnection>
+ 
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       PHOTOVOLTAIC UNIT (sub-object — identifies this as Solar PV)
+       Triggers gen_type = 'Solar PV (PhotovoltaicUnit)' in _extract_cim()
+  ═══════════════════════════════════════════════════════════════════════ -->
+  <cim:PhotovoltaicUnit rdf:ID="PVU_GF5A">
+    <cim:IdentifiedObject.name>GF5A-PV-Array-5MW</cim:IdentifiedObject.name>
+    <cim:IdentifiedObject.description>5.0 MW DC PV array — polycrystalline silicon, tilt 22°, azimuth 180° (south-facing), Rajasthan site</cim:IdentifiedObject.description>
+    <cim:PowerElectronicsUnit.PowerElectronicsConnection rdf:resource="#PEC_GF5A_Inverter"/>
+    <!-- maxP / minP in MW -->
+    <cim:PowerElectronicsUnit.maxP>5.000</cim:PowerElectronicsUnit.maxP>
+    <cim:PowerElectronicsUnit.minP>0.000</cim:PowerElectronicsUnit.minP>
+  </cim:PhotovoltaicUnit>
+ 
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       TERMINALS
+  ═══════════════════════════════════════════════════════════════════════ -->
+  <cim:Terminal rdf:ID="Term_PEC_LV">
+    <cim:IdentifiedObject.name>Term-PEC-LV-690V</cim:IdentifiedObject.name>
+    <cim:Terminal.ConductingEquipment rdf:resource="#PEC_GF5A_Inverter"/>
+    <cim:Terminal.ConnectivityNode     rdf:resource="#CN_690V_Bus"/>
+    <cim:Terminal.sequenceNumber>1</cim:Terminal.sequenceNumber>
+  </cim:Terminal>
+ 
+  <cim:Terminal rdf:ID="Term_TX_LV">
+    <cim:IdentifiedObject.name>Term-TX-LV-690V</cim:IdentifiedObject.name>
+    <cim:Terminal.ConductingEquipment rdf:resource="#TX_StepUp_GF5A"/>
+    <cim:Terminal.ConnectivityNode     rdf:resource="#CN_690V_Bus"/>
+    <cim:Terminal.sequenceNumber>2</cim:Terminal.sequenceNumber>
+  </cim:Terminal>
+ 
+  <cim:Terminal rdf:ID="Term_TX_HV">
+    <cim:IdentifiedObject.name>Term-TX-HV-33kV</cim:IdentifiedObject.name>
+    <cim:Terminal.ConductingEquipment rdf:resource="#TX_StepUp_GF5A"/>
+    <cim:Terminal.ConnectivityNode     rdf:resource="#CN_33kV_Bus"/>
+    <cim:Terminal.sequenceNumber>1</cim:Terminal.sequenceNumber>
+  </cim:Terminal>
+ 
+  <cim:Terminal rdf:ID="Term_Grid_HV">
+    <cim:IdentifiedObject.name>Term-Grid-HV-33kV</cim:IdentifiedObject.name>
+    <cim:Terminal.ConductingEquipment rdf:resource="#Z_Grid_Equiv"/>
+    <cim:Terminal.ConnectivityNode     rdf:resource="#CN_33kV_Bus"/>
+    <cim:Terminal.sequenceNumber>1</cim:Terminal.sequenceNumber>
+  </cim:Terminal>
+ 
+  <cim:Terminal rdf:ID="Term_Grid_Inf">
+    <cim:IdentifiedObject.name>Term-Grid-Infinite-Bus</cim:IdentifiedObject.name>
+    <cim:Terminal.ConductingEquipment rdf:resource="#Z_Grid_Equiv"/>
+    <cim:Terminal.ConnectivityNode     rdf:resource="#CN_InfBus"/>
+    <cim:Terminal.sequenceNumber>2</cim:Terminal.sequenceNumber>
+  </cim:Terminal>
+ 
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       CONNECTIVITY NODES
+  ═══════════════════════════════════════════════════════════════════════ -->
+  <cim:ConnectivityNode rdf:ID="CN_690V_Bus">
+    <cim:IdentifiedObject.name>CN-690V-Inverter-Bus</cim:IdentifiedObject.name>
+    <cim:ConnectivityNode.ConnectivityNodeContainer rdf:resource="#VL_690V"/>
+  </cim:ConnectivityNode>
+ 
+  <cim:ConnectivityNode rdf:ID="CN_33kV_Bus">
+    <cim:IdentifiedObject.name>CN-33kV-POI-Bus</cim:IdentifiedObject.name>
+    <cim:ConnectivityNode.ConnectivityNodeContainer rdf:resource="#VL_33kV"/>
+  </cim:ConnectivityNode>
+ 
+  <cim:ConnectivityNode rdf:ID="CN_InfBus">
+    <cim:IdentifiedObject.name>CN-33kV-Infinite-Bus</cim:IdentifiedObject.name>
+    <cim:ConnectivityNode.ConnectivityNodeContainer rdf:resource="#VL_33kV"/>
+  </cim:ConnectivityNode>
+ 
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       VOLTAGE SOURCE (Infinite Bus — grid equivalent)
+  ═══════════════════════════════════════════════════════════════════════ -->
+  <cim:ExternalNetworkInjection rdf:ID="EXT_InfinBus">
+    <cim:IdentifiedObject.name>Infinite-Bus-33kV-Grid</cim:IdentifiedObject.name>
+    <cim:IdentifiedObject.description>Ideal voltage source — represents strong grid at SCR=5. V=1.0 pu, angle=0°.</cim:IdentifiedObject.description>
+    <cim:Equipment.EquipmentContainer rdf:resource="#VL_33kV"/>
+    <cim:ExternalNetworkInjection.governorSCD>0.0</cim:ExternalNetworkInjection.governorSCD>
+    <cim:ExternalNetworkInjection.maxP>9999.0</cim:ExternalNetworkInjection.maxP>
+    <cim:ExternalNetworkInjection.minP>-9999.0</cim:ExternalNetworkInjection.minP>
+    <cim:ExternalNetworkInjection.maxQ>9999.0</cim:ExternalNetworkInjection.maxQ>
+    <cim:ExternalNetworkInjection.minQ>-9999.0</cim:ExternalNetworkInjection.minQ>
+    <cim:ExternalNetworkInjection.p>0.0</cim:ExternalNetworkInjection.p>
+    <cim:ExternalNetworkInjection.q>0.0</cim:ExternalNetworkInjection.q>
+    <!-- ikSecond = short-circuit current available at POI (kA) -->
+    <!-- Isc = Ssc / (sqrt(3)*V) = SCR*Srated / (sqrt(3)*33) = 5*5.556/(57.157) = 0.486 kA -->
+    <cim:ExternalNetworkInjection.ikSecond>0.486</cim:ExternalNetworkInjection.ikSecond>
+  </cim:ExternalNetworkInjection>
+ 
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       REACTIVE CAPABILITY CURVE  (ties to PowerElectronicsConnection)
+       Points: (P_pu * ratedS, Q_lead_MVAr) at V=1.0 pu
+  ═══════════════════════════════════════════════════════════════════════ -->
+  <cim:ReactiveCapabilityCurve rdf:ID="RCC_GF5A">
+    <cim:IdentifiedObject.name>PQ-Capability-GF5A-V1p0</cim:IdentifiedObject.name>
+    <cim:IdentifiedObject.description>P-Q capability boundary at V=1.0 pu — pf=0.95 envelope</cim:IdentifiedObject.description>
+    <cim:Curve.curveStyle>straightLineYValues</cim:Curve.curveStyle>
+    <cim:Curve.xUnit>MW</cim:Curve.xUnit>
+    <cim:Curve.y1Unit>MVAr</cim:Curve.y1Unit>
+    <cim:Curve.y2Unit>MVAr</cim:Curve.y2Unit>
+  </cim:ReactiveCapabilityCurve>
+ 
+  <!-- Curve data points (P in MW, Q_lead in MVAr, Q_lag in MVAr) -->
+  <cim:CurveData rdf:ID="RCC_pt_00"> <cim:CurveData.CurveA rdf:resource="#RCC_GF5A"/>
+    <cim:CurveData.xvalue>0.000</cim:CurveData.xvalue>
+    <cim:CurveData.y1value>1.8271</cim:CurveData.y1value>
+    <cim:CurveData.y2value>-1.8271</cim:CurveData.y2value>
+  </cim:CurveData>
+  <cim:CurveData rdf:ID="RCC_pt_01"> <cim:CurveData.CurveA rdf:resource="#RCC_GF5A"/>
+    <cim:CurveData.xvalue>1.389</cim:CurveData.xvalue>
+    <cim:CurveData.y1value>1.8271</cim:CurveData.y1value>
+    <cim:CurveData.y2value>-1.8271</cim:CurveData.y2value>
+  </cim:CurveData>
+  <cim:CurveData rdf:ID="RCC_pt_02"> <cim:CurveData.CurveA rdf:resource="#RCC_GF5A"/>
+    <cim:CurveData.xvalue>2.778</cim:CurveData.xvalue>
+    <cim:CurveData.y1value>1.8271</cim:CurveData.y1value>
+    <cim:CurveData.y2value>-1.8271</cim:CurveData.y2value>
+  </cim:CurveData>
+  <cim:CurveData rdf:ID="RCC_pt_03"> <cim:CurveData.CurveA rdf:resource="#RCC_GF5A"/>
+    <cim:CurveData.xvalue>4.167</cim:CurveData.xvalue>
+    <cim:CurveData.y1value>1.8271</cim:CurveData.y1value>
+    <cim:CurveData.y2value>-1.8271</cim:CurveData.y2value>
+  </cim:CurveData>
+  <cim:CurveData rdf:ID="RCC_pt_04"> <cim:CurveData.CurveA rdf:resource="#RCC_GF5A"/>
+    <!-- At Pmax: Q_lead limited by pf=0.95 line → Q = P*tan(arccos(0.95)) = 5*0.3287 = 1.644 MVAr -->
+    <cim:CurveData.xvalue>5.000</cim:CurveData.xvalue>
+    <cim:CurveData.y1value>1.6435</cim:CurveData.y1value>
+    <cim:CurveData.y2value>-1.6435</cim:CurveData.y2value>
+  </cim:CurveData>
+ 
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       OPERATING LIMITS  (CEA TSCG 2023 voltage and frequency)
+  ═══════════════════════════════════════════════════════════════════════ -->
+  <cim:OperationalLimitSet rdf:ID="OLS_GF5A">
+    <cim:IdentifiedObject.name>CEA-TSCG-2023-Limits-GF5A</cim:IdentifiedObject.name>
+    <cim:OperationalLimitSet.Terminal rdf:resource="#Term_TX_HV"/>
+  </cim:OperationalLimitSet>
+ 
+  <!-- Voltage limits -->
+  <cim:VoltageLimit rdf:ID="VLim_HiCont">
+    <cim:IdentifiedObject.name>V-Max-Continuous-1.10pu</cim:IdentifiedObject.name>
+    <cim:OperationalLimit.OperationalLimitSet  rdf:resource="#OLS_GF5A"/>
+    <cim:OperationalLimit.OperationalLimitType rdf:resource="#OLT_Normal"/>
+    <cim:VoltageLimit.value>36.30</cim:VoltageLimit.value>
+  </cim:VoltageLimit>
+  <cim:VoltageLimit rdf:ID="VLim_LoCont">
+    <cim:IdentifiedObject.name>V-Min-Continuous-0.90pu</cim:IdentifiedObject.name>
+    <cim:OperationalLimit.OperationalLimitSet  rdf:resource="#OLS_GF5A"/>
+    <cim:OperationalLimit.OperationalLimitType rdf:resource="#OLT_Normal"/>
+    <cim:VoltageLimit.value>29.70</cim:VoltageLimit.value>
+  </cim:VoltageLimit>
+  <!-- Current limit -->
+  <cim:CurrentLimit rdf:ID="ILim_Max">
+    <cim:IdentifiedObject.name>I-Max-1.10pu-97.3A-HV</cim:IdentifiedObject.name>
+    <cim:OperationalLimit.OperationalLimitSet  rdf:resource="#OLS_GF5A"/>
+    <cim:OperationalLimit.OperationalLimitType rdf:resource="#OLT_Normal"/>
+    <!-- I_max = 1.10 * I_base_HV = 1.10 * 97.3 A = 107.0 A -->
+    <cim:CurrentLimit.value>107.0</cim:CurrentLimit.value>
+  </cim:CurrentLimit>
+ 
+  <cim:OperationalLimitType rdf:ID="OLT_Normal">
+    <cim:IdentifiedObject.name>Normal</cim:IdentifiedObject.name>
+    <cim:OperationalLimitType.acceptableDuration>-1</cim:OperationalLimitType.acceptableDuration>
+    <cim:OperationalLimitType.direction>absoluteValue</cim:OperationalLimitType.direction>
+  </cim:OperationalLimitType>
+ 
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       CONTROL AREA  (for frequency response parameters)
+  ═══════════════════════════════════════════════════════════════════════ -->
+  <cim:ControlArea rdf:ID="CA_RVPN">
+    <cim:IdentifiedObject.name>RVPN-Western-Region</cim:IdentifiedObject.name>
+    <cim:IdentifiedObject.description>Rajasthan Vidyut Prasaran Nigam — Western Region Control Area. f0=50Hz, f_min=47.5Hz, f_max=52.0Hz</cim:IdentifiedObject.description>
+    <cim:ControlArea.type>AGC</cim:ControlArea.type>
+    <!-- Net interchange: near-zero for islanded IBR study -->
+    <cim:ControlArea.netInterchange>0.0</cim:ControlArea.netInterchange>
+    <cim:ControlArea.pTolerance>0.1</cim:ControlArea.pTolerance>
+  </cim:ControlArea>
+ 
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       SYNCHRONOUS MACHINE (placeholder — not used in IBR model,
+       included for completeness of CGMES topology)
+  ═══════════════════════════════════════════════════════════════════════ -->
+  <!-- No SynchronousMachine in this model — pure IBR Type-4 VSC study -->
+ 
+</rdf:RDF>

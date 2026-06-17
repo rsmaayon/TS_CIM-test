@@ -1,0 +1,440 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+=============================================================================
+CIGRE B4 HVDC BENCHMARK — CGMES v2.4.15 CIM MODEL
+IEC 61970-452 / IEC 61968-13 compliant
+
+System    : CIGRE First Benchmark HVDC Model (extended)
+Project   : Rajasthan–Delhi HVDC Link (Hypothetical)
+Topology  : Bipolar LCC + VSC (MMC) — 1000 MW / ±500 kV / 500 km
+Standards : IEC 60633 (LCC) | IEC 62747 (VSC) | CIGRE TB 604
+            CIGRE B4-57 (MMC baseline parameters)
+CIM vers  : IEC 61970 CGMES v2.4.15
+Namespace : http://iec.ch/TC57/2013/CIM-schema-cim16#
+
+PARAMETER INTENT (CIM vs hardcoded defaults):
+  LCC:
+    X_c increased from 0.18 → 0.20 pu  (higher leakage transformer design)
+    α_min tightened  5° → 7°            (protective margin for SCR=2.5)
+    γ_min tightened 18° → 20°           (site-specific commutation safety)
+    I_dc_ref = 0.98 pu                   (de-rated for thermal limits)
+  VSC (MMC):
+    L_arm increased 0.15 → 0.18 pu      (larger arm reactor, lower dI/dt)
+    i_max reduced   1.10 → 1.05 pu      (conservative IGBT current limit)
+    Q_max increased 0.50 → 0.60 pu      (enhanced reactive capability)
+  DC Line:
+    Resistance increased 6.95 → 7.50 Ω  (higher temperature / ageing)
+
+These differences produce measurable Δ in Idc_ss and P_ss, demonstrating
+the CIM vs default comparison table in the simulation report.
+=============================================================================
+-->
+<rdf:RDF
+  xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+  xmlns:cim="http://iec.ch/TC57/2013/CIM-schema-cim16#"
+  xmlns:md="http://iec.ch/TC57/61970-552/ModelDescription/1#"
+  xmlns:entsoe="http://entsoe.eu/CIM/SchemaExtension/3/1#">
+
+  <!-- =========================================================== -->
+  <!-- Model Description Header                                      -->
+  <!-- =========================================================== -->
+  <md:FullModel rdf:about="urn:uuid:cigre-b4-hvdc-cgmes-v1">
+    <md:Model.description>CIGRE B4 HVDC Benchmark — LCC + VSC CGMES Model</md:Model.description>
+    <md:Model.version>1.0</md:Model.version>
+    <md:Model.created>2025-06-04T00:00:00Z</md:Model.created>
+    <md:Model.profile>http://entsoe.eu/CIM/EquipmentCore/3/1</md:Model.profile>
+    <md:Model.DependentOn rdf:resource="urn:uuid:cigre-b4-topo"/>
+  </md:FullModel>
+
+  <!-- =========================================================== -->
+  <!-- Substations                                                   -->
+  <!-- =========================================================== -->
+  <cim:Substation rdf:ID="SUB_RECT">
+    <cim:IdentifiedObject.name>Rectifier Station (Rajasthan)</cim:IdentifiedObject.name>
+    <cim:IdentifiedObject.description>1000 MW LCC+VSC Rectifier | 345 kV AC</cim:IdentifiedObject.description>
+  </cim:Substation>
+
+  <cim:Substation rdf:ID="SUB_INV">
+    <cim:IdentifiedObject.name>Inverter Station (Delhi)</cim:IdentifiedObject.name>
+    <cim:IdentifiedObject.description>1000 MW LCC+VSC Inverter | 230 kV AC</cim:IdentifiedObject.description>
+  </cim:Substation>
+
+  <!-- =========================================================== -->
+  <!-- AC Voltage Levels                                             -->
+  <!-- =========================================================== -->
+  <cim:VoltageLevel rdf:ID="VL_345KV">
+    <cim:IdentifiedObject.name>345 kV Rectifier AC Bus</cim:IdentifiedObject.name>
+    <cim:VoltageLevel.Substation rdf:resource="#SUB_RECT"/>
+    <cim:VoltageLevel.BaseVoltage rdf:resource="#BV_345KV"/>
+  </cim:VoltageLevel>
+
+  <cim:VoltageLevel rdf:ID="VL_230KV">
+    <cim:IdentifiedObject.name>230 kV Inverter AC Bus</cim:IdentifiedObject.name>
+    <cim:VoltageLevel.Substation rdf:resource="#SUB_INV"/>
+    <cim:VoltageLevel.BaseVoltage rdf:resource="#BV_230KV"/>
+  </cim:VoltageLevel>
+
+  <cim:BaseVoltage rdf:ID="BV_345KV">
+    <cim:IdentifiedObject.name>345 kV</cim:IdentifiedObject.name>
+    <cim:BaseVoltage.nominalVoltage>345.0</cim:BaseVoltage.nominalVoltage>
+  </cim:BaseVoltage>
+
+  <cim:BaseVoltage rdf:ID="BV_230KV">
+    <cim:IdentifiedObject.name>230 kV</cim:IdentifiedObject.name>
+    <cim:BaseVoltage.nominalVoltage>230.0</cim:BaseVoltage.nominalVoltage>
+  </cim:BaseVoltage>
+
+  <cim:BaseVoltage rdf:ID="BV_500KV_DC">
+    <cim:IdentifiedObject.name>500 kV DC</cim:IdentifiedObject.name>
+    <cim:BaseVoltage.nominalVoltage>500.0</cim:BaseVoltage.nominalVoltage>
+  </cim:BaseVoltage>
+
+  <!-- =========================================================== -->
+  <!-- DC Converter Units                                            -->
+  <!-- =========================================================== -->
+  <cim:DCConverterUnit rdf:ID="DCU_LCC_RECT">
+    <cim:IdentifiedObject.name>LCC Rectifier Unit</cim:IdentifiedObject.name>
+    <cim:DCConverterUnit.Substation rdf:resource="#SUB_RECT"/>
+    <cim:DCConverterUnit.operationMode>rectifier</cim:DCConverterUnit.operationMode>
+  </cim:DCConverterUnit>
+
+  <cim:DCConverterUnit rdf:ID="DCU_LCC_INV">
+    <cim:IdentifiedObject.name>LCC Inverter Unit</cim:IdentifiedObject.name>
+    <cim:DCConverterUnit.Substation rdf:resource="#SUB_INV"/>
+    <cim:DCConverterUnit.operationMode>inverter</cim:DCConverterUnit.operationMode>
+  </cim:DCConverterUnit>
+
+  <cim:DCConverterUnit rdf:ID="DCU_VSC_RECT">
+    <cim:IdentifiedObject.name>VSC MMC Rectifier Unit</cim:IdentifiedObject.name>
+    <cim:DCConverterUnit.Substation rdf:resource="#SUB_RECT"/>
+    <cim:DCConverterUnit.operationMode>rectifier</cim:DCConverterUnit.operationMode>
+  </cim:DCConverterUnit>
+
+  <cim:DCConverterUnit rdf:ID="DCU_VSC_INV">
+    <cim:IdentifiedObject.name>VSC MMC Inverter Unit</cim:IdentifiedObject.name>
+    <cim:DCConverterUnit.Substation rdf:resource="#SUB_INV"/>
+    <cim:DCConverterUnit.operationMode>inverter</cim:DCConverterUnit.operationMode>
+  </cim:DCConverterUnit>
+
+  <!-- =========================================================== -->
+  <!-- LCC CsConverter — Rectifier                                   -->
+  <!-- KEY DIFFERENCES FROM DEFAULTS:                                -->
+  <!--   x (Xc) = 0.20 pu  (default 0.18 pu)                       -->
+  <!--   minAlpha = 7.0 deg (default 5.0 deg)                       -->
+  <!--   minGamma = 20.0 deg (default 18.0 deg)                     -->
+  <!--   targetIdc = 0.98 pu (default 1.0 pu)                       -->
+  <!-- =========================================================== -->
+  <cim:CsConverter rdf:ID="CS_RECT">
+    <cim:IdentifiedObject.name>LCC Rectifier CS Converter</cim:IdentifiedObject.name>
+    <cim:IdentifiedObject.description>6-pulse thyristor bridge, Y-Delta transformer</cim:IdentifiedObject.description>
+
+    <!-- Commutating reactance: 0.20 pu (vs default 0.18) — higher leakage -->
+    <cim:CsConverter.x>0.20</cim:CsConverter.x>
+
+    <!-- Rated DC current -->
+    <cim:CsConverter.ratedIdc>2000.0</cim:CsConverter.ratedIdc>
+
+    <!-- Firing angle limits -->
+    <cim:CsConverter.minAlpha>7.0</cim:CsConverter.minAlpha>
+    <cim:CsConverter.maxAlpha>165.0</cim:CsConverter.maxAlpha>
+
+    <!-- Extinction angle (only applies to inverter, kept for completeness) -->
+    <cim:CsConverter.minGamma>20.0</cim:CsConverter.minGamma>
+
+    <!-- Operating setpoint: 0.98 pu (de-rated from nominal 1.0) -->
+    <cim:CsConverter.targetIdc>0.98</cim:CsConverter.targetIdc>
+
+    <!-- Maximum DC power MW -->
+    <cim:CsConverter.maxP>1000.0</cim:CsConverter.maxP>
+
+    <!-- Nominal DC voltage kV -->
+    <cim:CsConverter.ratedUdc>500.0</cim:CsConverter.ratedUdc>
+
+    <!-- Operating mode -->
+    <cim:CsConverter.operatingMode>constantCurrentMode</cim:CsConverter.operatingMode>
+
+    <!-- Link to converter unit -->
+    <cim:ACDCConverter.DCConverterUnit rdf:resource="#DCU_LCC_RECT"/>
+  </cim:CsConverter>
+
+  <!-- =========================================================== -->
+  <!-- LCC CsConverter — Inverter                                    -->
+  <!-- =========================================================== -->
+  <cim:CsConverter rdf:ID="CS_INV">
+    <cim:IdentifiedObject.name>LCC Inverter CS Converter</cim:IdentifiedObject.name>
+    <cim:IdentifiedObject.description>6-pulse thyristor bridge, Y-Delta transformer</cim:IdentifiedObject.description>
+
+    <!-- Same Xc as rectifier -->
+    <cim:CsConverter.x>0.20</cim:CsConverter.x>
+    <cim:CsConverter.ratedIdc>2000.0</cim:CsConverter.ratedIdc>
+    <cim:CsConverter.minAlpha>7.0</cim:CsConverter.minAlpha>
+    <cim:CsConverter.maxAlpha>165.0</cim:CsConverter.maxAlpha>
+    <cim:CsConverter.minGamma>20.0</cim:CsConverter.minGamma>
+    <cim:CsConverter.targetIdc>0.98</cim:CsConverter.targetIdc>
+    <cim:CsConverter.maxP>1000.0</cim:CsConverter.maxP>
+    <cim:CsConverter.ratedUdc>500.0</cim:CsConverter.ratedUdc>
+    <cim:CsConverter.operatingMode>constantExtinctionAngleMode</cim:CsConverter.operatingMode>
+    <cim:ACDCConverter.DCConverterUnit rdf:resource="#DCU_LCC_INV"/>
+  </cim:CsConverter>
+
+  <!-- =========================================================== -->
+  <!-- VSC VsConverter — Rectifier (MMC)                             -->
+  <!-- KEY DIFFERENCES FROM DEFAULTS:                                -->
+  <!--   inductance (L_arm) = 0.18 pu  (default 0.15 pu)           -->
+  <!--   maxValveCurrent = 1.05 pu     (default 1.10 pu)            -->
+  <!--   maxQ = 0.60 pu               (default 0.50 pu)             -->
+  <!-- =========================================================== -->
+  <cim:VsConverter rdf:ID="VS_RECT">
+    <cim:IdentifiedObject.name>VSC MMC Rectifier</cim:IdentifiedObject.name>
+    <cim:IdentifiedObject.description>MMC Half-bridge, 401 SM/arm, P-control mode</cim:IdentifiedObject.description>
+
+    <!-- Arm inductance: 0.18 pu (vs default 0.15) — larger reactor -->
+    <cim:VsConverter.inductance>0.18</cim:VsConverter.inductance>
+
+    <!-- Arm resistance (per-unit): 0.010 pu — same as default -->
+    <cim:VsConverter.resistance>0.010</cim:VsConverter.resistance>
+
+    <!-- Maximum valve current: 1.05 pu (vs default 1.10) — conservative -->
+    <cim:VsConverter.maxValveCurrent>1.05</cim:VsConverter.maxValveCurrent>
+
+    <!-- Maximum reactive power MVAr: 600 (vs default 500 = 0.50 pu) -->
+    <cim:VsConverter.maxQ>600.0</cim:VsConverter.maxQ>
+
+    <!-- Minimum reactive power MVAr -->
+    <cim:VsConverter.minQ>-600.0</cim:VsConverter.minQ>
+
+    <!-- Maximum active power MW -->
+    <cim:VsConverter.maxP>1000.0</cim:VsConverter.maxP>
+
+    <!-- Rated voltage kV (valve side) -->
+    <cim:VsConverter.ratedU>333.5</cim:VsConverter.ratedU>
+
+    <!-- Rated apparent power MVA -->
+    <cim:VsConverter.ratedS>1000.0</cim:VsConverter.ratedS>
+
+    <!-- Operating mode -->
+    <cim:VsConverter.operatingMode>PV</cim:VsConverter.operatingMode>
+
+    <!-- Target active power (pu of rated) -->
+    <cim:VsConverter.targetActivePower>1000.0</cim:VsConverter.targetActivePower>
+
+    <!-- Target reactive power -->
+    <cim:VsConverter.targetReactivePower>0.0</cim:VsConverter.targetReactivePower>
+
+    <!-- Number of submodules per arm -->
+    <cim:VsConverter.numberOfValves>401</cim:VsConverter.numberOfValves>
+
+    <!-- SM capacitance mF -->
+    <cim:VsConverter.capacitance>10.0</cim:VsConverter.capacitance>
+
+    <cim:ACDCConverter.DCConverterUnit rdf:resource="#DCU_VSC_RECT"/>
+  </cim:VsConverter>
+
+  <!-- =========================================================== -->
+  <!-- VSC VsConverter — Inverter (MMC)                              -->
+  <!-- =========================================================== -->
+  <cim:VsConverter rdf:ID="VS_INV">
+    <cim:IdentifiedObject.name>VSC MMC Inverter</cim:IdentifiedObject.name>
+    <cim:IdentifiedObject.description>MMC Half-bridge, 401 SM/arm, Vdc-control mode</cim:IdentifiedObject.description>
+    <cim:VsConverter.inductance>0.18</cim:VsConverter.inductance>
+    <cim:VsConverter.resistance>0.010</cim:VsConverter.resistance>
+    <cim:VsConverter.maxValveCurrent>1.05</cim:VsConverter.maxValveCurrent>
+    <cim:VsConverter.maxQ>600.0</cim:VsConverter.maxQ>
+    <cim:VsConverter.minQ>-600.0</cim:VsConverter.minQ>
+    <cim:VsConverter.maxP>1000.0</cim:VsConverter.maxP>
+    <cim:VsConverter.ratedU>222.3</cim:VsConverter.ratedU>
+    <cim:VsConverter.ratedS>1000.0</cim:VsConverter.ratedS>
+    <cim:VsConverter.operatingMode>VdcPV</cim:VsConverter.operatingMode>
+    <cim:VsConverter.targetActivePower>0.0</cim:VsConverter.targetActivePower>
+    <cim:VsConverter.targetReactivePower>0.0</cim:VsConverter.targetReactivePower>
+    <cim:VsConverter.targetVpcc>230.0</cim:VsConverter.targetVpcc>
+    <cim:VsConverter.numberOfValves>401</cim:VsConverter.numberOfValves>
+    <cim:VsConverter.capacitance>10.0</cim:VsConverter.capacitance>
+    <cim:ACDCConverter.DCConverterUnit rdf:resource="#DCU_VSC_INV"/>
+  </cim:VsConverter>
+
+  <!-- =========================================================== -->
+  <!-- DC Line Segment (500 km overhead bipolar line)               -->
+  <!-- KEY DIFFERENCE:                                               -->
+  <!--   resistance = 7.50 Ω (default 6.95 Ω — aged line)          -->
+  <!--   inductance = 596.2 mH (same as default)                    -->
+  <!-- =========================================================== -->
+  <cim:DCLineSegment rdf:ID="DCLINE_MAIN">
+    <cim:IdentifiedObject.name>CIGRE B4 Overhead DC Line — 500 km</cim:IdentifiedObject.name>
+    <cim:IdentifiedObject.description>
+      Bipolar overhead transmission line.
+      Parameters: 0.015 Ohm/km resistance, 1.1924 mH/km inductance, 12.74 nF/km capacitance.
+      Resistance increased from 6.95 to 7.50 Ohm to model conductor ageing at 40 deg C.
+    </cim:IdentifiedObject.description>
+
+    <!-- Total resistance Ohm: 7.50 (vs default 6.95) — +7.9% aged -->
+    <cim:DCLineSegment.resistance>7.50</cim:DCLineSegment.resistance>
+
+    <!-- Total inductance mH: 596.2 (same — smoothing reactor dominates) -->
+    <cim:DCLineSegment.inductance>596.2</cim:DCLineSegment.inductance>
+
+    <!-- Total capacitance μF: 6.37 (same — overhead line value) -->
+    <cim:DCLineSegment.capacitance>6.37</cim:DCLineSegment.capacitance>
+
+    <!-- Line length km -->
+    <cim:Conductor.length>500.0</cim:Conductor.length>
+
+    <!-- DC voltage kV -->
+    <cim:DCLineSegment.BaseVoltage rdf:resource="#BV_500KV_DC"/>
+  </cim:DCLineSegment>
+
+  <!-- =========================================================== -->
+  <!-- DC Terminal connections                                       -->
+  <!-- =========================================================== -->
+  <cim:DCTerminal rdf:ID="DCTER_LCC_R_P">
+    <cim:IdentifiedObject.name>LCC Rectifier DC+ Terminal</cim:IdentifiedObject.name>
+    <cim:DCTerminal.DCConductingEquipment rdf:resource="#CS_RECT"/>
+    <cim:DCTerminal.DCNode rdf:resource="#DCNODE_R_P"/>
+  </cim:DCTerminal>
+
+  <cim:DCTerminal rdf:ID="DCTER_LCC_I_P">
+    <cim:IdentifiedObject.name>LCC Inverter DC+ Terminal</cim:IdentifiedObject.name>
+    <cim:DCTerminal.DCConductingEquipment rdf:resource="#CS_INV"/>
+    <cim:DCTerminal.DCNode rdf:resource="#DCNODE_I_P"/>
+  </cim:DCTerminal>
+
+  <cim:DCTerminal rdf:ID="DCTER_VSC_R_P">
+    <cim:IdentifiedObject.name>VSC Rectifier DC+ Terminal</cim:IdentifiedObject.name>
+    <cim:DCTerminal.DCConductingEquipment rdf:resource="#VS_RECT"/>
+    <cim:DCTerminal.DCNode rdf:resource="#DCNODE_R_P"/>
+  </cim:DCTerminal>
+
+  <cim:DCTerminal rdf:ID="DCTER_VSC_I_P">
+    <cim:IdentifiedObject.name>VSC Inverter DC+ Terminal</cim:IdentifiedObject.name>
+    <cim:DCTerminal.DCConductingEquipment rdf:resource="#VS_INV"/>
+    <cim:DCTerminal.DCNode rdf:resource="#DCNODE_I_P"/>
+  </cim:DCTerminal>
+
+  <cim:DCTerminal rdf:ID="DCTER_LINE_R">
+    <cim:IdentifiedObject.name>DC Line Rectifier End Terminal</cim:IdentifiedObject.name>
+    <cim:DCTerminal.DCConductingEquipment rdf:resource="#DCLINE_MAIN"/>
+    <cim:DCTerminal.DCNode rdf:resource="#DCNODE_R_P"/>
+  </cim:DCTerminal>
+
+  <cim:DCTerminal rdf:ID="DCTER_LINE_I">
+    <cim:IdentifiedObject.name>DC Line Inverter End Terminal</cim:IdentifiedObject.name>
+    <cim:DCTerminal.DCConductingEquipment rdf:resource="#DCLINE_MAIN"/>
+    <cim:DCTerminal.DCNode rdf:resource="#DCNODE_I_P"/>
+  </cim:DCTerminal>
+
+  <!-- DC Nodes -->
+  <cim:DCNode rdf:ID="DCNODE_R_P">
+    <cim:IdentifiedObject.name>Rectifier DC+ Bus</cim:IdentifiedObject.name>
+  </cim:DCNode>
+
+  <cim:DCNode rdf:ID="DCNODE_I_P">
+    <cim:IdentifiedObject.name>Inverter DC+ Bus</cim:IdentifiedObject.name>
+  </cim:DCNode>
+
+  <!-- =========================================================== -->
+  <!-- AC Network Thevenin Equivalents                              -->
+  <!-- (Represented as equivalent generators with Zth)             -->
+  <!-- =========================================================== -->
+  <cim:EquivalentSource rdf:ID="AC_RECT_EQUIV">
+    <cim:IdentifiedObject.name>AC Rectifier Network Equivalent</cim:IdentifiedObject.name>
+    <cim:IdentifiedObject.description>SCR = 2.5 at 345 kV | X/R = 10</cim:IdentifiedObject.description>
+    <cim:EquivalentSource.voltageRegulation>0.0</cim:EquivalentSource.voltageRegulation>
+    <!-- Short-circuit MVA = SCR × P_rated = 2.5 × 1000 = 2500 MVA -->
+    <cim:EquivalentSource.nominalActivePower>1000.0</cim:EquivalentSource.nominalActivePower>
+    <!-- Thevenin R + jX in pu: Z=1/SCR=0.4 pu, XR=10 → R=0.0398, X=0.398 -->
+    <cim:EquivalentSource.r>0.0398</cim:EquivalentSource.r>
+    <cim:EquivalentSource.x>0.398</cim:EquivalentSource.x>
+    <cim:EquivalentSource.r0>0.0398</cim:EquivalentSource.r0>
+    <cim:EquivalentSource.x0>0.398</cim:EquivalentSource.x0>
+    <cim:EquivalentSource.r2>0.0398</cim:EquivalentSource.r2>
+    <cim:EquivalentSource.x2>0.398</cim:EquivalentSource.x2>
+    <cim:ConductingEquipment.BaseVoltage rdf:resource="#BV_345KV"/>
+  </cim:EquivalentSource>
+
+  <cim:EquivalentSource rdf:ID="AC_INV_EQUIV">
+    <cim:IdentifiedObject.name>AC Inverter Network Equivalent</cim:IdentifiedObject.name>
+    <cim:IdentifiedObject.description>SCR = 2.5 at 230 kV | X/R = 10</cim:IdentifiedObject.description>
+    <cim:EquivalentSource.voltageRegulation>0.0</cim:EquivalentSource.voltageRegulation>
+    <cim:EquivalentSource.nominalActivePower>1000.0</cim:EquivalentSource.nominalActivePower>
+    <cim:EquivalentSource.r>0.0398</cim:EquivalentSource.r>
+    <cim:EquivalentSource.x>0.398</cim:EquivalentSource.x>
+    <cim:EquivalentSource.r0>0.0398</cim:EquivalentSource.r0>
+    <cim:EquivalentSource.x0>0.398</cim:EquivalentSource.x0>
+    <cim:EquivalentSource.r2>0.0398</cim:EquivalentSource.r2>
+    <cim:EquivalentSource.x2>0.398</cim:EquivalentSource.x2>
+    <cim:ConductingEquipment.BaseVoltage rdf:resource="#BV_230KV"/>
+  </cim:EquivalentSource>
+
+  <!-- =========================================================== -->
+  <!-- Converter Transformers                                        -->
+  <!-- =========================================================== -->
+  <cim:PowerTransformer rdf:ID="TRF_LCC_RECT">
+    <cim:IdentifiedObject.name>LCC Rectifier Converter Transformer</cim:IdentifiedObject.name>
+    <cim:IdentifiedObject.description>Y-Delta, 345/209.3 kV, 603.73 MVA, Z=20%</cim:IdentifiedObject.description>
+    <cim:PowerTransformer.beforeShCircuitHighestOperatingCurrent>2000.0</cim:PowerTransformer.beforeShCircuitHighestOperatingCurrent>
+  </cim:PowerTransformer>
+
+  <cim:PowerTransformerEnd rdf:ID="TRF_LCC_RECT_HV">
+    <cim:IdentifiedObject.name>LCC Rectifier Transformer HV</cim:IdentifiedObject.name>
+    <cim:PowerTransformerEnd.PowerTransformer rdf:resource="#TRF_LCC_RECT"/>
+    <cim:PowerTransformerEnd.ratedU>345.0</cim:PowerTransformerEnd.ratedU>
+    <cim:PowerTransformerEnd.ratedS>603.73</cim:PowerTransformerEnd.ratedS>
+    <cim:PowerTransformerEnd.r>0.00</cim:PowerTransformerEnd.r>
+    <cim:PowerTransformerEnd.x>0.20</cim:PowerTransformerEnd.x>
+    <cim:PowerTransformerEnd.endNumber>1</cim:PowerTransformerEnd.endNumber>
+  </cim:PowerTransformerEnd>
+
+  <cim:PowerTransformerEnd rdf:ID="TRF_LCC_RECT_LV">
+    <cim:IdentifiedObject.name>LCC Rectifier Transformer LV</cim:IdentifiedObject.name>
+    <cim:PowerTransformerEnd.PowerTransformer rdf:resource="#TRF_LCC_RECT"/>
+    <cim:PowerTransformerEnd.ratedU>209.3</cim:PowerTransformerEnd.ratedU>
+    <cim:PowerTransformerEnd.ratedS>603.73</cim:PowerTransformerEnd.ratedS>
+    <cim:PowerTransformerEnd.endNumber>2</cim:PowerTransformerEnd.endNumber>
+  </cim:PowerTransformerEnd>
+
+  <cim:PowerTransformer rdf:ID="TRF_LCC_INV">
+    <cim:IdentifiedObject.name>LCC Inverter Converter Transformer</cim:IdentifiedObject.name>
+    <cim:IdentifiedObject.description>Y-Delta, 230/209.3 kV, 603.73 MVA, Z=20%</cim:IdentifiedObject.description>
+  </cim:PowerTransformer>
+
+  <cim:PowerTransformerEnd rdf:ID="TRF_LCC_INV_HV">
+    <cim:PowerTransformerEnd.PowerTransformer rdf:resource="#TRF_LCC_INV"/>
+    <cim:PowerTransformerEnd.ratedU>230.0</cim:PowerTransformerEnd.ratedU>
+    <cim:PowerTransformerEnd.ratedS>603.73</cim:PowerTransformerEnd.ratedS>
+    <cim:PowerTransformerEnd.x>0.20</cim:PowerTransformerEnd.x>
+    <cim:PowerTransformerEnd.endNumber>1</cim:PowerTransformerEnd.endNumber>
+  </cim:PowerTransformerEnd>
+
+  <cim:PowerTransformer rdf:ID="TRF_VSC_RECT">
+    <cim:IdentifiedObject.name>VSC Rectifier Interface Transformer</cim:IdentifiedObject.name>
+    <cim:IdentifiedObject.description>345/333.5 kV, 1000 MVA, Z=18%</cim:IdentifiedObject.description>
+  </cim:PowerTransformer>
+
+  <cim:PowerTransformerEnd rdf:ID="TRF_VSC_RECT_HV">
+    <cim:PowerTransformerEnd.PowerTransformer rdf:resource="#TRF_VSC_RECT"/>
+    <cim:PowerTransformerEnd.ratedU>345.0</cim:PowerTransformerEnd.ratedU>
+    <cim:PowerTransformerEnd.ratedS>1000.0</cim:PowerTransformerEnd.ratedS>
+    <cim:PowerTransformerEnd.x>0.18</cim:PowerTransformerEnd.x>
+    <cim:PowerTransformerEnd.endNumber>1</cim:PowerTransformerEnd.endNumber>
+  </cim:PowerTransformerEnd>
+
+  <!-- =========================================================== -->
+  <!-- Load Flow Initial Values (IEC 61970-456)                     -->
+  <!-- =========================================================== -->
+  <cim:SvVoltage rdf:ID="SV_RECT_AC">
+    <cim:SvVoltage.v>345.0</cim:SvVoltage.v>
+    <cim:SvVoltage.angle>0.0</cim:SvVoltage.angle>
+  </cim:SvVoltage>
+
+  <cim:SvVoltage rdf:ID="SV_INV_AC">
+    <cim:SvVoltage.v>230.0</cim:SvVoltage.v>
+    <cim:SvVoltage.angle>-15.0</cim:SvVoltage.angle>
+  </cim:SvVoltage>
+
+  <!-- DC load flow -->
+  <cim:SvStatus rdf:ID="SVSTAT_DCLINE">
+    <cim:SvStatus.inService>true</cim:SvStatus.inService>
+    <cim:SvStatus.ConductingEquipment rdf:resource="#DCLINE_MAIN"/>
+  </cim:SvStatus>
+
+</rdf:RDF>
